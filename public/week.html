@@ -53,8 +53,17 @@
   <!-- ── MAIN CONTENT ── -->
   <main class="page active" id="week">
 
-    <h1 class="page-title">THIS WEEK</h1>
-    <p class="page-sub" id="week-subtitle">loading...</p>
+    <!-- Header with week nav -->
+    <div class="row" style="justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+      <div>
+        <h1 class="page-title" id="week-title">WEEK —</h1>
+        <p class="page-sub" id="week-subtitle">loading...</p>
+      </div>
+      <div class="row" style="gap: 8px;">
+        <button class="btn btn-ghost" id="prev-week" style="padding: 8px 12px;">&larr;</button>
+        <button class="btn btn-ghost" id="next-week" style="padding: 8px 12px;">&rarr;</button>
+      </div>
+    </div>
 
     <!-- Stats row -->
     <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 24px;">
@@ -74,94 +83,133 @@
       </div>
     </div>
 
-    <!-- Week navigation -->
-    <div class="row mb-16" style="justify-content: space-between;">
-      <button class="btn btn-ghost" id="prev-week">&larr; Prev Week</button>
-      <span id="week-nav-label" style="font-family:'DM Mono',monospace; font-size:12px; color:var(--text-dim);"></span>
-      <button class="btn btn-ghost" id="next-week">Next Week &rarr;</button>
-    </div>
+    <!-- 7-day calendar grid -->
+    <div class="calendar-grid" id="calendar-grid"></div>
 
-    <!-- Module cards -->
-    <div class="section-divider">MODULES</div>
-    <div class="module-grid" id="module-list"></div>
+    <!-- Unscheduled modules -->
+    <div id="unscheduled-section" style="display:none;">
+      <div class="section-divider">UNSCHEDULED</div>
+      <div class="calendar-grid" style="grid-template-columns: 1fr;" id="unscheduled-list"></div>
+    </div>
 
   </main>
 
   <style>
-    .week-module-card {
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .calendar-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .day-column {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transition: all 0.2s;
+      min-height: 200px;
+      overflow: hidden;
     }
 
-    .week-module-card:hover { background: var(--surface-2); }
+    .day-column.today {
+      border-color: var(--accent);
+      border-width: 2px;
+    }
 
-    .week-module-card.completed {
+    .day-header {
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .day-header.today {
+      color: var(--accent);
+    }
+
+    .day-body {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .day-module {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      transition: all 0.15s;
+    }
+
+    .day-module.completed {
       border-color: var(--accent);
       background: var(--accent-dim2);
     }
 
-    .week-module-card.completed .module-name {
-      color: var(--accent);
-    }
-
-    .week-module-icon {
-      font-size: 24px;
-      width: 44px;
-      height: 44px;
+    .day-module-header {
       display: flex;
       align-items: center;
-      justify-content: center;
-      background: var(--surface-2);
-      border-radius: var(--radius);
-      flex-shrink: 0;
-    }
-
-    .week-module-card.completed .week-module-icon {
-      background: var(--accent-dim);
-    }
-
-    .week-module-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .week-module-info .module-name {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 18px;
-      letter-spacing: 1px;
-      margin-bottom: 2px;
-    }
-
-    .week-module-info .module-sets {
-      font-family: 'DM Mono', monospace;
-      font-size: 12px;
-      color: var(--accent);
+      gap: 6px;
       margin-bottom: 4px;
     }
 
-    .week-module-info .module-notes {
+    .day-module-icon {
+      font-size: 16px;
+    }
+
+    .day-module-name {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .day-module-sets {
       font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      color: var(--text-dim);
+      font-size: 10px;
+      color: var(--accent);
+      margin-bottom: 2px;
     }
 
-    .week-module-meta {
+    .day-module-notes {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--text-dimmer);
+    }
+
+    .day-module-footer {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      flex-shrink: 0;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
     }
 
-    .check-circle {
-      width: 40px;
-      height: 40px;
+    .move-select {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text-dim);
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    .check-sm {
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       border: 2px solid var(--border);
       background: none;
@@ -169,41 +217,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-dimmer);
-      font-size: 18px;
-      transition: all 0.2s;
+      color: var(--text-dim);
+      font-size: 11px;
+      transition: all 0.15s;
     }
 
-    .check-circle:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      transform: scale(1.1);
-    }
+    .check-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .check-sm.checked { border-color: var(--accent); background: var(--accent); color: #0B0B0B; }
 
-    .check-circle.checked {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #0B0B0B;
-    }
-
-    .empty-week {
-      padding: 60px 20px;
+    .rest-day {
+      padding: 20px 12px;
       text-align: center;
-      color: var(--text-dimmer);
       font-family: 'DM Mono', monospace;
-      font-size: 12px;
+      font-size: 11px;
+      color: var(--text-dimmer);
     }
 
-    .empty-week .empty-icon {
-      font-size: 40px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 600px) {
-      .week-module-card { padding: 12px; gap: 10px; }
-      .week-module-icon { width: 36px; height: 36px; font-size: 20px; }
-      .check-circle { width: 36px; height: 36px; font-size: 16px; }
-      .week-module-info .module-name { font-size: 16px; }
+    .day-module-footer .move-select:focus {
+      border-color: var(--accent);
+      outline: none;
     }
 
     @media (max-width: 400px) {
@@ -214,37 +246,39 @@
   <script src="/app.js"></script>
   <script>
     const MODULE_ICONS = {
-      'SkiErg':       '⛷️',
-      'Sled Push':    '🛷',
-      'Sled Pull':    '🪢',
-      'Burpee Broad': '💥',
-      'Rowing':       '🚣',
-      'Farmers Carry':'🏋️',
-      'Sandbag Lunges':'🎒',
-      'Wall Balls':   '🎯',
-      'Running':      '🏃',
-      'Strength':     '💪',
-      'Mobility':     '🧘',
-      'Recovery':     '🩹',
-      'HIIT':         '🔥',
-      'Long Run':     '🛣️',
-      'Core':         '🧱',
-      'Grip':         '✊',
+      'SkiErg':       '\u26F7\uFE0F',
+      'Sled Push':    '\u{1F6F7}',
+      'Sled Pull':    '\u{1FAA2}',
+      'Burpee Broad': '\u{1F4A5}',
+      'Rowing':       '\u{1F6A3}',
+      'Farmers Carry':'\u{1F3CB}\uFE0F',
+      'Sandbag Lunges':'\u{1F392}',
+      'Wall Balls':   '\u{1F3AF}',
+      'Running':      '\u{1F3C3}',
+      'Strength':     '\u{1F4AA}',
+      'Mobility':     '\u{1F9D8}',
+      'Recovery':     '\u{1FA79}',
+      'HIIT':         '\u{1F525}',
+      'Long Run':     '\u{1F6E3}\uFE0F',
+      'Core':         '\u{1F9F1}',
+      'Grip':         '\u270A',
     };
 
+    const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
     function getModuleIcon(name) {
-      if (!name) return '🔵';
+      if (!name) return '\u{1F535}';
       for (const [key, icon] of Object.entries(MODULE_ICONS)) {
         if (name.toLowerCase().includes(key.toLowerCase())) return icon;
       }
-      return '🔵';
+      return '\u{1F535}';
     }
 
     let currentWeekNum = 1;
-    let weekModules = [];
-    let weekWorkouts = [];
+    let totalWeeks = 12;
     let allWorkouts = [];
     let planStartDate = null;
+    let weekData = null; // { week, modules, byDay }
 
     function getWeekRange(weekNum) {
       if (!planStartDate) return { start: null, end: null };
@@ -260,12 +294,9 @@
     function getCompletedModuleIds() {
       const range = getWeekRange(currentWeekNum);
       if (!range.start) return new Map();
-
-      // Map module_id -> workout id for this week's completed workouts
       const completed = new Map();
       allWorkouts.forEach(w => {
         if (w.completed && w.date >= range.start && w.date <= range.end) {
-          // Only keep first match per module
           if (!completed.has(w.module_id)) {
             completed.set(w.module_id, w.id);
           }
@@ -274,55 +305,132 @@
       return completed;
     }
 
-    function renderModules() {
-      const list = document.getElementById('module-list');
+    function getTodayDow() {
+      // Returns 1=Mon ... 7=Sun
+      const jsDay = new Date().getDay(); // 0=Sun
+      return jsDay === 0 ? 7 : jsDay;
+    }
+
+    function isTodayInWeek() {
+      if (!planStartDate) return false;
+      const range = getWeekRange(currentWeekNum);
+      if (!range.start) return false;
+      const today = new Date().toISOString().slice(0, 10);
+      return today >= range.start && today <= range.end;
+    }
+
+    function renderModuleCard(m, completedMap) {
+      const isCompleted = completedMap.has(m.module_id);
+      const workoutId = completedMap.get(m.module_id);
+      const icon = m.icon || getModuleIcon(m.name);
+      const currentDay = m.day != null ? m.day : '';
+
+      return `
+        <div class="day-module${isCompleted ? ' completed' : ''}" data-module-id="${m.module_id}">
+          <div class="day-module-header">
+            <span class="day-module-icon">${icon}</span>
+            <span class="day-module-name">${m.name}</span>
+          </div>
+          ${m.sets ? `<div class="day-module-sets">${m.sets}</div>` : ''}
+          ${m.notes ? `<div class="day-module-notes">${m.notes}</div>` : ''}
+          <div class="day-module-footer">
+            <div style="display:flex; align-items:center; gap:4px;">
+              ${categoryBadge(m.is_basic ? 'basic' : 'extra')}
+              <select class="move-select" data-module-id="${m.module_id}" title="Move to day">
+                <option value=""${currentDay === '' ? ' selected' : ''}>Unsched</option>
+                ${[1,2,3,4,5,6,7].map(d =>
+                  `<option value="${d}"${currentDay === d ? ' selected' : ''}>${DAY_NAMES[d-1]}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <button class="check-sm${isCompleted ? ' checked' : ''}"
+                    data-module-id="${m.module_id}"
+                    data-workout-id="${workoutId || ''}"
+                    data-default-duration="${m.default_duration_min || 30}"
+                    title="${isCompleted ? 'Mark incomplete' : 'Mark complete'}">
+              ${isCompleted ? '&#10003;' : ''}
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function render() {
+      if (!weekData) return;
+
       const completedMap = getCompletedModuleIds();
-      const completedCount = weekModules.filter(m => completedMap.has(m.module_id)).length;
+      const allModules = weekData.modules || [];
+      const byDay = weekData.byDay || {};
+      const week = weekData.week || {};
 
-      // Update stats
+      const completedCount = allModules.filter(m => completedMap.has(m.module_id)).length;
+      const totalModules = allModules.length;
+
+      // Stats
       document.getElementById('stat-done').textContent = completedCount;
-      document.getElementById('stat-total').textContent = `of ${weekModules.length} modules`;
-      const pct = weekModules.length > 0 ? Math.round((completedCount / weekModules.length) * 100) : 0;
+      document.getElementById('stat-total').textContent = `of ${totalModules} modules`;
+      const pct = totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
       document.getElementById('stat-pct').textContent = pct + '%';
-      document.getElementById('stat-progress-bar').innerHTML = completionBar(completedCount, weekModules.length);
+      document.getElementById('stat-progress-bar').innerHTML = completionBar(completedCount, totalModules);
+      document.getElementById('stat-phase').innerHTML = week.phase ? phaseBadge(week.phase) : '\u2014';
 
-      if (weekModules.length === 0) {
-        list.innerHTML = `
-          <div class="empty-week">
-            <div class="empty-icon">📭</div>
-            <div>No modules scheduled for this week.</div>
-            <div style="margin-top:8px;"><a href="/plan.html" style="color:var(--accent);">Go to Plan</a> to add modules.</div>
-          </div>`;
-        return;
+      // Title and subtitle
+      document.getElementById('week-title').textContent = `WEEK ${currentWeekNum}`;
+      document.getElementById('week-subtitle').textContent =
+        `${week.phase || ''} phase // ${week.focus || ''} // ${completedCount}/${totalModules} completed`;
+
+      // Determine if today falls in this week
+      const showToday = isTodayInWeek();
+      const todayDow = getTodayDow();
+
+      // Build 7-day grid
+      const grid = document.getElementById('calendar-grid');
+      let html = '';
+      for (let day = 1; day <= 7; day++) {
+        const isToday = showToday && day === todayDow;
+        const dayModules = byDay[day] || [];
+
+        html += `<div class="day-column${isToday ? ' today' : ''}">`;
+        html += `<div class="day-header${isToday ? ' today' : ''}">
+          <span>${DAY_NAMES[day - 1]}</span>
+          ${isToday ? '<span style="font-family:DM Mono,monospace;font-size:9px;letter-spacing:1px;">TODAY</span>' : ''}
+        </div>`;
+        html += '<div class="day-body">';
+
+        if (dayModules.length === 0) {
+          html += '<div class="rest-day">Rest Day</div>';
+        } else {
+          dayModules.forEach(m => {
+            html += renderModuleCard(m, completedMap);
+          });
+        }
+
+        html += '</div></div>';
+      }
+      grid.innerHTML = html;
+
+      // Unscheduled section
+      const unscheduled = byDay['unscheduled'] || [];
+      const unschedSection = document.getElementById('unscheduled-section');
+      const unschedList = document.getElementById('unscheduled-list');
+      if (unscheduled.length > 0) {
+        unschedSection.style.display = 'block';
+        unschedList.style.gridTemplateColumns = '1fr';
+        unschedList.innerHTML = unscheduled.map(m => `
+          <div style="max-width: 400px;">
+            ${renderModuleCard(m, completedMap)}
+          </div>
+        `).join('');
+      } else {
+        unschedSection.style.display = 'none';
       }
 
-      list.innerHTML = weekModules.map(m => {
-        const isCompleted = completedMap.has(m.module_id);
-        const workoutId = completedMap.get(m.module_id);
-        return `
-          <div class="week-module-card${isCompleted ? ' completed' : ''}" data-module-id="${m.module_id}">
-            <div class="week-module-icon">${m.icon || getModuleIcon(m.name)}</div>
-            <div class="week-module-info">
-              <div class="module-name">${m.name}</div>
-              <div class="module-sets">${m.sets || '—'}</div>
-              <div class="module-notes">${m.notes || ''}</div>
-            </div>
-            <div class="week-module-meta">
-              ${categoryBadge(m.is_basic ? 'basic' : 'extra')}
-              <button class="check-circle${isCompleted ? ' checked' : ''}"
-                      data-module-id="${m.module_id}"
-                      data-module-name="${m.name}"
-                      data-workout-id="${workoutId || ''}"
-                      data-default-duration="${m.default_duration_min || 30}"
-                      title="${isCompleted ? 'Mark incomplete' : 'Mark complete'}">
-                ${isCompleted ? '&#10003;' : ''}
-              </button>
-            </div>
-          </div>`;
-      }).join('');
+      // Bind event handlers
+      bindHandlers();
+    }
 
-      // Bind check buttons
-      list.querySelectorAll('.check-circle').forEach(btn => {
+    function bindHandlers() {
+      // Check buttons
+      document.querySelectorAll('.check-sm').forEach(btn => {
         btn.addEventListener('click', async () => {
           const moduleId = btn.dataset.moduleId;
           const workoutId = btn.dataset.workoutId;
@@ -330,13 +438,10 @@
           const defaultDuration = Number(btn.dataset.defaultDuration) || 30;
 
           btn.disabled = true;
-
           try {
             if (isChecked && workoutId) {
-              // Un-complete: delete the workout
               await api.delete(`/api/workouts/${workoutId}`);
             } else {
-              // Complete: create a workout
               const today = new Date().toISOString().slice(0, 10);
               await api.post('/api/workouts', {
                 date: today,
@@ -345,14 +450,31 @@
                 completed: 1,
               });
             }
-
-            // Refresh workouts and re-render
             allWorkouts = await api.get('/api/workouts').catch(() => []);
             if (!Array.isArray(allWorkouts)) allWorkouts = [];
-            renderModules();
+            render();
           } catch (err) {
             console.error('Toggle complete failed:', err);
             btn.disabled = false;
+          }
+        });
+      });
+
+      // Move-day selects
+      document.querySelectorAll('.move-select').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          const moduleId = sel.dataset.moduleId;
+          const newDay = sel.value === '' ? null : Number(sel.value);
+          sel.disabled = true;
+          try {
+            await api.put(`/api/plan/${currentWeekNum}/modules/${moduleId}/day`, { day: newDay });
+            // Re-fetch week data to get updated byDay
+            const detail = await api.get(`/api/plan/${currentWeekNum}`);
+            weekData = detail;
+            render();
+          } catch (err) {
+            console.error('Move module failed:', err);
+            sel.disabled = false;
           }
         });
       });
@@ -361,35 +483,28 @@
     async function loadWeek(weekNum) {
       currentWeekNum = weekNum;
 
-      // Update URL without reload
+      // Update URL
       const url = new URL(window.location);
       url.searchParams.set('week', weekNum);
       history.replaceState(null, '', url);
 
-      document.getElementById('week-nav-label').textContent = `Week ${weekNum} of 12`;
-
-      // Disable nav buttons at boundaries
+      // Nav button state
       document.getElementById('prev-week').disabled = weekNum <= 1;
-      document.getElementById('next-week').disabled = weekNum >= 12;
+      document.getElementById('next-week').disabled = weekNum >= totalWeeks;
       document.getElementById('prev-week').style.opacity = weekNum <= 1 ? '0.3' : '1';
-      document.getElementById('next-week').style.opacity = weekNum >= 12 ? '0.3' : '1';
+      document.getElementById('next-week').style.opacity = weekNum >= totalWeeks ? '0.3' : '1';
 
       try {
         const detail = await api.get(`/api/plan/${weekNum}`);
-        const week = detail.week || {};
-        weekModules = detail.modules || [];
-
-        document.getElementById('week-subtitle').textContent =
-          `// week ${weekNum} · ${week.phase || '—'} phase · ${week.focus || ''}`;
-        document.getElementById('stat-phase').innerHTML = week.phase ? phaseBadge(week.phase) : '—';
-
-        renderModules();
+        weekData = detail;
+        render();
       } catch (err) {
         console.error('Failed to load week:', err);
-        document.getElementById('week-subtitle').textContent = `// week ${weekNum}`;
-        document.getElementById('module-list').innerHTML = `
-          <div class="empty-week">
-            <div class="empty-icon">&#9888;&#65039;</div>
+        document.getElementById('week-title').textContent = `WEEK ${weekNum}`;
+        document.getElementById('week-subtitle').textContent = 'Error loading week data';
+        document.getElementById('calendar-grid').innerHTML = `
+          <div style="grid-column:1/-1; padding:60px 20px; text-align:center; color:var(--text-dimmer); font-family:'DM Mono',monospace; font-size:12px;">
+            <div style="font-size:40px; margin-bottom:16px;">&#9888;&#65039;</div>
             <div>Failed to load week data. Check server connection.</div>
           </div>`;
       }
@@ -397,27 +512,33 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
       try {
-        const [settings, workouts] = await Promise.all([
+        const [settings, workouts, plan] = await Promise.all([
           api.get('/api/settings').catch(() => ({})),
           api.get('/api/workouts').catch(() => []),
+          api.get('/api/plan').catch(() => null),
         ]);
 
         planStartDate = settings.plan_start_date || null;
         allWorkouts = Array.isArray(workouts) ? workouts : [];
+
+        // Determine total weeks from plan
+        if (plan && plan.weeks) {
+          totalWeeks = plan.weeks.length || 12;
+        }
 
         // Determine which week to show
         const params = new URLSearchParams(window.location.search);
         const weekParam = params.get('week');
 
         if (weekParam) {
-          currentWeekNum = Math.max(1, Math.min(12, Number(weekParam)));
+          currentWeekNum = Math.max(1, Math.min(totalWeeks, Number(weekParam)));
         } else if (planStartDate) {
           const start = new Date(planStartDate + 'T00:00:00');
           const today = new Date();
           today.setHours(0, 0, 0, 0);
           const diffMs = today - start;
           const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-          currentWeekNum = Math.max(1, Math.min(12, Math.floor(diffDays / 7) + 1));
+          currentWeekNum = Math.max(1, Math.min(totalWeeks, Math.floor(diffDays / 7) + 1));
         }
 
         // Nav buttons
@@ -425,14 +546,14 @@
           if (currentWeekNum > 1) loadWeek(currentWeekNum - 1);
         });
         document.getElementById('next-week').addEventListener('click', () => {
-          if (currentWeekNum < 12) loadWeek(currentWeekNum + 1);
+          if (currentWeekNum < totalWeeks) loadWeek(currentWeekNum + 1);
         });
 
         loadWeek(currentWeekNum);
 
       } catch (err) {
         console.error('Week page load error:', err);
-        document.getElementById('week-subtitle').textContent = 'Error loading — check server connection';
+        document.getElementById('week-subtitle').textContent = 'Error loading \u2014 check server connection';
       }
     });
   </script>

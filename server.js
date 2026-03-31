@@ -7,6 +7,7 @@ const {
   getWeekDetail,
   addWeekModule,
   removeWeekModule,
+  moveModuleToDay,
   listWorkouts,
   createWorkout,
   deleteWorkout,
@@ -68,6 +69,21 @@ function createApp(db, save = () => {}) {
     }
 
     res.status(400).json({ error: 'action must be add or remove' })
+  })
+
+  app.put('/api/plan/:week/modules/:moduleId/day', (req, res) => {
+    const weekNumber = Number(req.params.week)
+    const moduleId = req.params.moduleId
+    const { day } = req.body
+
+    if (day !== null && day !== undefined && (day < 1 || day > 7 || !Number.isInteger(day))) {
+      return res.status(400).json({ error: 'day must be 1-7 or null' })
+    }
+
+    const result = moveModuleToDay(db, weekNumber, moduleId, day ?? null)
+    if (!result) return res.status(404).json({ error: 'Module not found in week' })
+    save()
+    res.json(result)
   })
 
   // ── Workouts ────────────────────────────────────────────────────────────────

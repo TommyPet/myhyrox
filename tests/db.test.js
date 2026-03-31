@@ -10,6 +10,7 @@ const {
   addWeekModule,
   removeWeekModule,
   getWeekModules,
+  moveModuleToDay,
   listWorkouts,
   createWorkout,
   deleteWorkout,
@@ -146,6 +147,46 @@ describe('getWeekModules', () => {
     assert.ok(first.category, 'has joined category')
     assert.ok(first.module_id, 'has module_id')
     assert.ok(first.week_number, 'has week_number')
+  })
+
+  it('returns day field for each module', () => {
+    const mods = getWeekModules(db, 1)
+    const running = mods.find(m => m.module_id === 'running')
+    assert.equal(running.day, 1, 'running is on Monday')
+
+    const skierg = mods.find(m => m.module_id === 'skierg')
+    assert.equal(skierg.day, 3, 'skierg is on Wednesday')
+  })
+})
+
+describe('moveModuleToDay', () => {
+  it('changes the day of a module', () => {
+    const result = moveModuleToDay(db, 1, 'running', 6)
+    assert.ok(result)
+    assert.equal(result.day, 6)
+    assert.equal(result.module_id, 'running')
+
+    // Verify via getWeekModules
+    const mods = getWeekModules(db, 1)
+    const running = mods.find(m => m.module_id === 'running')
+    assert.equal(running.day, 6)
+
+    // Restore original day
+    moveModuleToDay(db, 1, 'running', 1)
+  })
+
+  it('sets day to null (unscheduled)', () => {
+    const result = moveModuleToDay(db, 1, 'running', null)
+    assert.ok(result)
+    assert.equal(result.day, null)
+
+    // Restore original day
+    moveModuleToDay(db, 1, 'running', 1)
+  })
+
+  it('returns null for nonexistent module', () => {
+    const result = moveModuleToDay(db, 1, 'nonexistent', 3)
+    assert.equal(result, null)
   })
 })
 

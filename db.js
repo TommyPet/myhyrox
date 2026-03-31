@@ -43,7 +43,8 @@ CREATE TABLE IF NOT EXISTS week_modules (
   module_id TEXT NOT NULL,
   sets TEXT,
   notes TEXT,
-  is_basic INTEGER NOT NULL DEFAULT 1
+  is_basic INTEGER NOT NULL DEFAULT 1,
+  day INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS workouts (
@@ -119,9 +120,17 @@ function getWeekDetail(db, weekNumber) {
     FROM week_modules wm
     JOIN modules m ON m.id = wm.module_id
     WHERE wm.week_number = ?
+    ORDER BY wm.day IS NULL, wm.day ASC
   `, [weekNumber])
 
-  return { week, modules }
+  const byDay = {}
+  for (const mod of modules) {
+    const key = mod.day != null ? mod.day : 'unscheduled'
+    if (!byDay[key]) byDay[key] = []
+    byDay[key].push(mod)
+  }
+
+  return { week, modules, byDay }
 }
 
 function getPlanOverview(db) {
@@ -170,7 +179,24 @@ function getWeekModules(db, weekNumber) {
     FROM week_modules wm
     JOIN modules m ON m.id = wm.module_id
     WHERE wm.week_number = ?
+    ORDER BY wm.day IS NULL, wm.day ASC
   `, [weekNumber])
+}
+
+function moveModuleToDay(db, weekNumber, moduleId, day) {
+  const row = queryOne(db,
+    'SELECT id FROM week_modules WHERE week_number = ? AND module_id = ?',
+    [weekNumber, moduleId]
+  )
+  if (!row) return null
+  db.run('UPDATE week_modules SET day = ? WHERE week_number = ? AND module_id = ?',
+    [day ?? null, weekNumber, moduleId])
+  return queryOne(db, `
+    SELECT wm.*, m.name, m.icon, m.category
+    FROM week_modules wm
+    JOIN modules m ON m.id = wm.module_id
+    WHERE wm.week_number = ? AND wm.module_id = ?
+  `, [weekNumber, moduleId])
 }
 
 // ── Workouts ─────────────────────────────────────────────────────────────────
@@ -293,98 +319,99 @@ const SEED_PLAN_WEEKS = [
 
 const SEED_WEEK_MODULES = [
   // ── Week 1: Base — 4 basic + running ──
-  { week_number: 1, module_id: 'running',    sets: '8x400m easy pace',         notes: 'Focus on form, 90s recovery jog', is_basic: 1 },
-  { week_number: 1, module_id: 'skierg',     sets: '3x500m moderate',          notes: 'Learn rhythm, long pulls',        is_basic: 1 },
-  { week_number: 1, module_id: 'sled-push',  sets: '5x50m light load',         notes: 'Low stance, drive through legs',  is_basic: 1 },
-  { week_number: 1, module_id: 'wall-balls', sets: '3x30 reps',               notes: 'Full squat depth, chest up',      is_basic: 1 },
-  { week_number: 1, module_id: 'strength',  sets: '3x8 squats, 3x8 deadlift', notes: 'Moderate weight, learn form',    is_basic: 1 },
+  // Mon(1): Running + Strength, Wed(3): station, Thu(4): station, Fri(5): station
+  { week_number: 1, module_id: 'running',    sets: '8x400m easy pace',         notes: 'Focus on form, 90s recovery jog', is_basic: 1, day: 1 },
+  { week_number: 1, module_id: 'strength',   sets: '3x8 squats, 3x8 deadlift', notes: 'Moderate weight, learn form',    is_basic: 1, day: 1 },
+  { week_number: 1, module_id: 'skierg',     sets: '3x500m moderate',          notes: 'Learn rhythm, long pulls',        is_basic: 1, day: 3 },
+  { week_number: 1, module_id: 'sled-push',  sets: '5x50m light load',         notes: 'Low stance, drive through legs',  is_basic: 1, day: 3 },
+  { week_number: 1, module_id: 'wall-balls', sets: '3x30 reps',               notes: 'Full squat depth, chest up',      is_basic: 1, day: 5 },
 
   // ── Week 2: Base — 4 basic + running ──
-  { week_number: 2, module_id: 'running',       sets: '6x600m easy-moderate',   notes: '75s recovery jog',                   is_basic: 1 },
-  { week_number: 2, module_id: 'rowing',         sets: '3x500m steady',          notes: 'Legs-back-arms sequence',            is_basic: 1 },
-  { week_number: 2, module_id: 'burpee-bj',      sets: '3x20m',                  notes: 'Controlled pace, soft landings',     is_basic: 1 },
-  { week_number: 2, module_id: 'farmers-carry',   sets: '4x100m moderate load',   notes: 'Tall posture, grip endurance',       is_basic: 1 },
-  { week_number: 2, module_id: 'strength',        sets: '3x8 front squat, 3x10 press', notes: 'Build overhead + squat strength', is_basic: 1 },
+  { week_number: 2, module_id: 'running',       sets: '6x600m easy-moderate',   notes: '75s recovery jog',                   is_basic: 1, day: 1 },
+  { week_number: 2, module_id: 'strength',       sets: '3x8 front squat, 3x10 press', notes: 'Build overhead + squat strength', is_basic: 1, day: 1 },
+  { week_number: 2, module_id: 'rowing',         sets: '3x500m steady',          notes: 'Legs-back-arms sequence',            is_basic: 1, day: 3 },
+  { week_number: 2, module_id: 'burpee-bj',     sets: '3x20m',                  notes: 'Controlled pace, soft landings',     is_basic: 1, day: 3 },
+  { week_number: 2, module_id: 'farmers-carry',  sets: '4x100m moderate load',   notes: 'Tall posture, grip endurance',       is_basic: 1, day: 5 },
 
   // ── Week 3: Base — 4 basic + running ──
-  { week_number: 3, module_id: 'running',        sets: '6x800m moderate',         notes: '60s recovery jog',                   is_basic: 1 },
-  { week_number: 3, module_id: 'sled-pull',       sets: '5x50m moderate load',     notes: 'Hand-over-hand technique',           is_basic: 1 },
-  { week_number: 3, module_id: 'sandbag-lunges',  sets: '3x50m',                   notes: 'Steady pace, knee control',          is_basic: 1 },
-  { week_number: 3, module_id: 'skierg',          sets: '4x500m moderate',         notes: 'Consistent stroke rate',             is_basic: 1 },
-  { week_number: 3, module_id: 'strength',        sets: '4x6 deadlift, 3x10 lunges', notes: 'Heavier pulls, unilateral work',  is_basic: 1 },
+  { week_number: 3, module_id: 'running',        sets: '6x800m moderate',         notes: '60s recovery jog',                   is_basic: 1, day: 1 },
+  { week_number: 3, module_id: 'strength',       sets: '4x6 deadlift, 3x10 lunges', notes: 'Heavier pulls, unilateral work',  is_basic: 1, day: 1 },
+  { week_number: 3, module_id: 'sled-pull',      sets: '5x50m moderate load',     notes: 'Hand-over-hand technique',           is_basic: 1, day: 3 },
+  { week_number: 3, module_id: 'sandbag-lunges', sets: '3x50m',                   notes: 'Steady pace, knee control',          is_basic: 1, day: 3 },
+  { week_number: 3, module_id: 'skierg',         sets: '4x500m moderate',         notes: 'Consistent stroke rate',             is_basic: 1, day: 5 },
 
   // ── Week 4: Base recovery — 4 basic + running ──
-  { week_number: 4, module_id: 'running',        sets: '6x400m easy',             notes: '2min recovery, stay loose',          is_basic: 1 },
-  { week_number: 4, module_id: 'wall-balls',      sets: '3x25 reps easy',          notes: 'Light weight, focus on form',        is_basic: 1 },
-  { week_number: 4, module_id: 'rowing',          sets: '3x500m easy',             notes: 'Recovery pace, smooth strokes',      is_basic: 1 },
-  { week_number: 4, module_id: 'burpee-bj',       sets: '2x20m easy',              notes: 'Controlled, low intensity',          is_basic: 1 },
-  { week_number: 4, module_id: 'strength',        sets: '3x8 goblet squat, 3x10 row', notes: 'Recovery week — light loads',    is_basic: 1 },
+  { week_number: 4, module_id: 'running',        sets: '6x400m easy',             notes: '2min recovery, stay loose',          is_basic: 1, day: 1 },
+  { week_number: 4, module_id: 'strength',       sets: '3x8 goblet squat, 3x10 row', notes: 'Recovery week — light loads',    is_basic: 1, day: 1 },
+  { week_number: 4, module_id: 'wall-balls',     sets: '3x25 reps easy',          notes: 'Light weight, focus on form',        is_basic: 1, day: 3 },
+  { week_number: 4, module_id: 'rowing',         sets: '3x500m easy',             notes: 'Recovery pace, smooth strokes',      is_basic: 1, day: 3 },
+  { week_number: 4, module_id: 'burpee-bj',     sets: '2x20m easy',              notes: 'Controlled, low intensity',          is_basic: 1, day: 5 },
 
   // ── Week 5: Build — 5 basic + running ──
-  { week_number: 5, module_id: 'running',        sets: '8x600m moderate-hard',    notes: '60s recovery jog',                   is_basic: 1 },
-  { week_number: 5, module_id: 'skierg',          sets: '4x750m race pace',        notes: 'Push last 250m each set',            is_basic: 1 },
-  { week_number: 5, module_id: 'sled-push',       sets: '6x50m race weight',       notes: 'Faster transitions, full effort',    is_basic: 1 },
-  { week_number: 5, module_id: 'sled-pull',        sets: '6x50m race weight',       notes: 'Quick hand-over-hand',               is_basic: 1 },
-  { week_number: 5, module_id: 'wall-balls',       sets: '4x30 reps',               notes: 'Minimal rest between sets',          is_basic: 1 },
-  { week_number: 5, module_id: 'strength',         sets: '4x5 back squat, 4x5 bench', notes: 'Heavier — build max strength',    is_basic: 1 },
+  { week_number: 5, module_id: 'running',        sets: '8x600m moderate-hard',    notes: '60s recovery jog',                   is_basic: 1, day: 1 },
+  { week_number: 5, module_id: 'strength',       sets: '4x5 back squat, 4x5 bench', notes: 'Heavier — build max strength',    is_basic: 1, day: 1 },
+  { week_number: 5, module_id: 'skierg',         sets: '4x750m race pace',        notes: 'Push last 250m each set',            is_basic: 1, day: 3 },
+  { week_number: 5, module_id: 'sled-push',      sets: '6x50m race weight',       notes: 'Faster transitions, full effort',    is_basic: 1, day: 3 },
+  { week_number: 5, module_id: 'sled-pull',      sets: '6x50m race weight',       notes: 'Quick hand-over-hand',               is_basic: 1, day: 4 },
+  { week_number: 5, module_id: 'wall-balls',     sets: '4x30 reps',               notes: 'Minimal rest between sets',          is_basic: 1, day: 5 },
 
   // ── Week 6: Build — 5 basic + running ──
-  { week_number: 6, module_id: 'running',         sets: '6x1km moderate-hard',     notes: '60s recovery, target race splits',   is_basic: 1 },
-  { week_number: 6, module_id: 'rowing',           sets: '4x750m hard',             notes: 'Aim sub-1:50/500m pace',             is_basic: 1 },
-  { week_number: 6, module_id: 'burpee-bj',        sets: '4x20m race pace',         notes: 'Quick transitions',                  is_basic: 1 },
-  { week_number: 6, module_id: 'farmers-carry',    sets: '4x200m race weight',      notes: 'No stops, steady pace',              is_basic: 1 },
-  { week_number: 6, module_id: 'sandbag-lunges',   sets: '3x100m moderate weight',  notes: 'Full depth, consistent stride',      is_basic: 1 },
-  { week_number: 6, module_id: 'strength',         sets: '4x5 deadlift, 3x8 push press', notes: 'Heavy pulls + overhead power', is_basic: 1 },
+  { week_number: 6, module_id: 'running',         sets: '6x1km moderate-hard',     notes: '60s recovery, target race splits',   is_basic: 1, day: 1 },
+  { week_number: 6, module_id: 'strength',        sets: '4x5 deadlift, 3x8 push press', notes: 'Heavy pulls + overhead power', is_basic: 1, day: 1 },
+  { week_number: 6, module_id: 'rowing',          sets: '4x750m hard',             notes: 'Aim sub-1:50/500m pace',             is_basic: 1, day: 3 },
+  { week_number: 6, module_id: 'burpee-bj',      sets: '4x20m race pace',         notes: 'Quick transitions',                  is_basic: 1, day: 3 },
+  { week_number: 6, module_id: 'farmers-carry',   sets: '4x200m race weight',      notes: 'No stops, steady pace',              is_basic: 1, day: 4 },
+  { week_number: 6, module_id: 'sandbag-lunges',  sets: '3x100m moderate weight',  notes: 'Full depth, consistent stride',      is_basic: 1, day: 5 },
 
   // ── Week 7: Build — 5 basic + running ──
-  { week_number: 7, module_id: 'running',         sets: '8x800m race pace',        notes: '45s recovery',                       is_basic: 1 },
-  { week_number: 7, module_id: 'skierg',           sets: '4x1000m race pace',       notes: 'Full station simulation',            is_basic: 1 },
-  { week_number: 7, module_id: 'sled-push',        sets: '5x50m race weight fast',  notes: 'Time each rep',                      is_basic: 1 },
-  { week_number: 7, module_id: 'sled-pull',         sets: '5x50m race weight fast',  notes: 'Time each rep',                      is_basic: 1 },
-  { week_number: 7, module_id: 'wall-balls',        sets: '4x35 reps',               notes: 'Minimal breaks, race simulation',    is_basic: 1 },
-  { week_number: 7, module_id: 'strength',          sets: '5x3 squat, 5x3 deadlift',  notes: 'Peak strength — heavy triples',   is_basic: 1 },
+  { week_number: 7, module_id: 'running',         sets: '8x800m race pace',        notes: '45s recovery',                       is_basic: 1, day: 1 },
+  { week_number: 7, module_id: 'strength',        sets: '5x3 squat, 5x3 deadlift',  notes: 'Peak strength — heavy triples',   is_basic: 1, day: 1 },
+  { week_number: 7, module_id: 'skierg',          sets: '4x1000m race pace',       notes: 'Full station simulation',            is_basic: 1, day: 3 },
+  { week_number: 7, module_id: 'sled-push',       sets: '5x50m race weight fast',  notes: 'Time each rep',                      is_basic: 1, day: 3 },
+  { week_number: 7, module_id: 'sled-pull',       sets: '5x50m race weight fast',  notes: 'Time each rep',                      is_basic: 1, day: 4 },
+  { week_number: 7, module_id: 'wall-balls',      sets: '4x35 reps',               notes: 'Minimal breaks, race simulation',    is_basic: 1, day: 5 },
 
   // ── Week 8: Build recovery — 5 basic + running ──
-  { week_number: 8, module_id: 'running',         sets: '6x600m easy-moderate',    notes: '90s recovery',                       is_basic: 1 },
-  { week_number: 8, module_id: 'rowing',           sets: '3x500m moderate',         notes: 'Technique focus',                    is_basic: 1 },
-  { week_number: 8, module_id: 'burpee-bj',        sets: '3x20m moderate',          notes: 'Active recovery pace',               is_basic: 1 },
-  { week_number: 8, module_id: 'farmers-carry',    sets: '3x100m moderate',         notes: 'Light load, form check',             is_basic: 1 },
-  { week_number: 8, module_id: 'sandbag-lunges',   sets: '2x50m light',             notes: 'Easy pace, mobility focus',          is_basic: 1 },
-  { week_number: 8, module_id: 'strength',         sets: '3x8 goblet squat, 3x8 row', notes: 'Recovery week — moderate loads', is_basic: 1 },
+  { week_number: 8, module_id: 'running',         sets: '6x600m easy-moderate',    notes: '90s recovery',                       is_basic: 1, day: 1 },
+  { week_number: 8, module_id: 'strength',        sets: '3x8 goblet squat, 3x8 row', notes: 'Recovery week — moderate loads', is_basic: 1, day: 1 },
+  { week_number: 8, module_id: 'rowing',          sets: '3x500m moderate',         notes: 'Technique focus',                    is_basic: 1, day: 3 },
+  { week_number: 8, module_id: 'burpee-bj',      sets: '3x20m moderate',          notes: 'Active recovery pace',               is_basic: 1, day: 3 },
+  { week_number: 8, module_id: 'farmers-carry',   sets: '3x100m moderate',         notes: 'Light load, form check',             is_basic: 1, day: 4 },
+  { week_number: 8, module_id: 'sandbag-lunges',  sets: '2x50m light',             notes: 'Easy pace, mobility focus',          is_basic: 1, day: 5 },
 
   // ── Week 9: Peak — 6 basic + running ──
-  { week_number: 9, module_id: 'running',          sets: '8x1km race pace',         notes: '45s recovery, stay consistent',      is_basic: 1 },
-  { week_number: 9, module_id: 'skierg',            sets: '3x1000m all-out',         notes: 'Race simulation effort',             is_basic: 1 },
-  { week_number: 9, module_id: 'sled-push',         sets: '6x50m race weight hard',  notes: 'Min rest between reps',              is_basic: 1 },
-  { week_number: 9, module_id: 'sled-pull',          sets: '6x50m race weight hard',  notes: 'Min rest between reps',              is_basic: 1 },
-  { week_number: 9, module_id: 'rowing',             sets: '3x1000m race pace',       notes: 'Full station simulation',            is_basic: 1 },
-  { week_number: 9, module_id: 'wall-balls',          sets: '3x40 reps race pace',     notes: 'Push through fatigue',               is_basic: 1 },
-  { week_number: 9, module_id: 'strength',            sets: '4x4 squat, 4x4 bench',    notes: 'Maintain strength under fatigue',  is_basic: 1 },
+  { week_number: 9, module_id: 'running',          sets: '8x1km race pace',         notes: '45s recovery, stay consistent',      is_basic: 1, day: 1 },
+  { week_number: 9, module_id: 'strength',         sets: '4x4 squat, 4x4 bench',    notes: 'Maintain strength under fatigue',  is_basic: 1, day: 1 },
+  { week_number: 9, module_id: 'skierg',           sets: '3x1000m all-out',         notes: 'Race simulation effort',             is_basic: 1, day: 3 },
+  { week_number: 9, module_id: 'sled-push',        sets: '6x50m race weight hard',  notes: 'Min rest between reps',              is_basic: 1, day: 3 },
+  { week_number: 9, module_id: 'sled-pull',        sets: '6x50m race weight hard',  notes: 'Min rest between reps',              is_basic: 1, day: 4 },
+  { week_number: 9, module_id: 'rowing',           sets: '3x1000m race pace',       notes: 'Full station simulation',            is_basic: 1, day: 4 },
+  { week_number: 9, module_id: 'wall-balls',       sets: '3x40 reps race pace',     notes: 'Push through fatigue',               is_basic: 1, day: 5 },
 
   // ── Week 10: Peak — 6 basic + running ──
-  { week_number: 10, module_id: 'running',          sets: '8x1km hard',              notes: '40s recovery, race splits',          is_basic: 1 },
-  { week_number: 10, module_id: 'burpee-bj',         sets: '4x20m all-out',           notes: 'Race pace, quick transitions',       is_basic: 1 },
-  { week_number: 10, module_id: 'farmers-carry',     sets: '4x200m race weight',      notes: 'No stops, race simulation',          is_basic: 1 },
-  { week_number: 10, module_id: 'sandbag-lunges',    sets: '2x100m race weight',      notes: 'Full distance at race effort',       is_basic: 1 },
-  { week_number: 10, module_id: 'skierg',             sets: '3x1000m race pace',       notes: 'Back-to-back with running',          is_basic: 1 },
-  { week_number: 10, module_id: 'sled-push',          sets: '5x50m race weight fast',  notes: 'Time trial each set',                is_basic: 1 },
-  { week_number: 10, module_id: 'strength',           sets: '3x5 deadlift, 3x5 push press', notes: 'Maintain, don\'t peak — save for race', is_basic: 1 },
+  { week_number: 10, module_id: 'running',          sets: '8x1km hard',              notes: '40s recovery, race splits',          is_basic: 1, day: 1 },
+  { week_number: 10, module_id: 'strength',         sets: '3x5 deadlift, 3x5 push press', notes: 'Maintain, don\'t peak — save for race', is_basic: 1, day: 1 },
+  { week_number: 10, module_id: 'burpee-bj',        sets: '4x20m all-out',           notes: 'Race pace, quick transitions',       is_basic: 1, day: 3 },
+  { week_number: 10, module_id: 'farmers-carry',    sets: '4x200m race weight',      notes: 'No stops, race simulation',          is_basic: 1, day: 3 },
+  { week_number: 10, module_id: 'sandbag-lunges',   sets: '2x100m race weight',      notes: 'Full distance at race effort',       is_basic: 1, day: 4 },
+  { week_number: 10, module_id: 'skierg',           sets: '3x1000m race pace',       notes: 'Back-to-back with running',          is_basic: 1, day: 4 },
+  { week_number: 10, module_id: 'sled-push',        sets: '5x50m race weight fast',  notes: 'Time trial each set',                is_basic: 1, day: 5 },
 
   // ── Week 11: Peak — 6 basic + running ──
-  { week_number: 11, module_id: 'running',          sets: '6x1km all-out',           notes: '45s recovery, best effort',          is_basic: 1 },
-  { week_number: 11, module_id: 'sled-pull',          sets: '5x50m race weight fast',  notes: 'Speed focus',                        is_basic: 1 },
-  { week_number: 11, module_id: 'rowing',              sets: '3x1000m all-out',         notes: 'Best time effort',                   is_basic: 1 },
-  { week_number: 11, module_id: 'wall-balls',          sets: '2x50 reps unbroken',      notes: 'Race simulation',                    is_basic: 1 },
-  { week_number: 11, module_id: 'burpee-bj',           sets: '3x27m (full distance)',   notes: 'Race exact distance',                is_basic: 1 },
-  { week_number: 11, module_id: 'farmers-carry',       sets: '2x200m race weight',      notes: 'Full distance, no stops',            is_basic: 1 },
-  { week_number: 11, module_id: 'strength',            sets: '3x5 squat, 3x8 lunge',    notes: 'Maintain strength, race prep',     is_basic: 1 },
+  { week_number: 11, module_id: 'running',          sets: '6x1km all-out',           notes: '45s recovery, best effort',          is_basic: 1, day: 1 },
+  { week_number: 11, module_id: 'strength',         sets: '3x5 squat, 3x8 lunge',    notes: 'Maintain strength, race prep',     is_basic: 1, day: 1 },
+  { week_number: 11, module_id: 'sled-pull',        sets: '5x50m race weight fast',  notes: 'Speed focus',                        is_basic: 1, day: 3 },
+  { week_number: 11, module_id: 'rowing',           sets: '3x1000m all-out',         notes: 'Best time effort',                   is_basic: 1, day: 3 },
+  { week_number: 11, module_id: 'wall-balls',       sets: '2x50 reps unbroken',      notes: 'Race simulation',                    is_basic: 1, day: 4 },
+  { week_number: 11, module_id: 'burpee-bj',        sets: '3x27m (full distance)',   notes: 'Race exact distance',                is_basic: 1, day: 4 },
+  { week_number: 11, module_id: 'farmers-carry',    sets: '2x200m race weight',      notes: 'Full distance, no stops',            is_basic: 1, day: 5 },
 
   // ── Week 12: Taper — 3 basic + running ──
-  { week_number: 12, module_id: 'running',          sets: '4x800m moderate',         notes: 'Stay loose, race prep',              is_basic: 1 },
-  { week_number: 12, module_id: 'skierg',            sets: '2x500m easy',             notes: 'Movement pattern reminder',          is_basic: 1 },
-  { week_number: 12, module_id: 'wall-balls',         sets: '2x20 reps easy',          notes: 'Light, form focused',                is_basic: 1 },
-  { week_number: 12, module_id: 'rowing',              sets: '2x500m easy',             notes: 'Smooth strokes, stay warm',          is_basic: 1 },
-  { week_number: 12, module_id: 'strength',            sets: '2x5 squat, 2x5 deadlift', notes: 'Light — just stay activated',      is_basic: 1 },
+  { week_number: 12, module_id: 'running',          sets: '4x800m moderate',         notes: 'Stay loose, race prep',              is_basic: 1, day: 1 },
+  { week_number: 12, module_id: 'strength',         sets: '2x5 squat, 2x5 deadlift', notes: 'Light — just stay activated',      is_basic: 1, day: 1 },
+  { week_number: 12, module_id: 'skierg',           sets: '2x500m easy',             notes: 'Movement pattern reminder',          is_basic: 1, day: 3 },
+  { week_number: 12, module_id: 'wall-balls',       sets: '2x20 reps easy',          notes: 'Light, form focused',                is_basic: 1, day: 3 },
+  { week_number: 12, module_id: 'rowing',           sets: '2x500m easy',             notes: 'Smooth strokes, stay warm',          is_basic: 1, day: 5 },
 ]
 
 function seedModules(db) {
@@ -415,8 +442,8 @@ function seedPlan(db) {
 
   for (const wm of SEED_WEEK_MODULES) {
     db.run(
-      'INSERT INTO week_modules (week_number, module_id, sets, notes, is_basic) VALUES (?, ?, ?, ?, ?)',
-      [wm.week_number, wm.module_id, wm.sets, wm.notes, wm.is_basic]
+      'INSERT INTO week_modules (week_number, module_id, sets, notes, is_basic, day) VALUES (?, ?, ?, ?, ?, ?)',
+      [wm.week_number, wm.module_id, wm.sets, wm.notes, wm.is_basic, wm.day ?? null]
     )
   }
 }
@@ -433,6 +460,7 @@ module.exports = {
   addWeekModule,
   removeWeekModule,
   getWeekModules,
+  moveModuleToDay,
   listWorkouts,
   createWorkout,
   deleteWorkout,

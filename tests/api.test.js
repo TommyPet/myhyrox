@@ -100,6 +100,45 @@ describe('GET/PUT /api/settings', () => {
   })
 })
 
+describe('PUT /api/plan/:week/modules/:moduleId/day', () => {
+  it('moves a module to a specific day', async () => {
+    const res = await request(app)
+      .put('/api/plan/1/modules/running/day')
+      .send({ day: 6 })
+    assert.equal(res.status, 200)
+    assert.equal(res.body.day, 6)
+    assert.equal(res.body.module_id, 'running')
+
+    // Restore
+    await request(app).put('/api/plan/1/modules/running/day').send({ day: 1 })
+  })
+
+  it('sets day to null (unscheduled)', async () => {
+    const res = await request(app)
+      .put('/api/plan/1/modules/running/day')
+      .send({ day: null })
+    assert.equal(res.status, 200)
+    assert.equal(res.body.day, null)
+
+    // Restore
+    await request(app).put('/api/plan/1/modules/running/day').send({ day: 1 })
+  })
+
+  it('returns 400 for invalid day', async () => {
+    const res = await request(app)
+      .put('/api/plan/1/modules/running/day')
+      .send({ day: 9 })
+    assert.equal(res.status, 400)
+  })
+
+  it('returns 404 for nonexistent module', async () => {
+    const res = await request(app)
+      .put('/api/plan/1/modules/nonexistent/day')
+      .send({ day: 3 })
+    assert.equal(res.status, 404)
+  })
+})
+
 describe('PUT /api/plan/:week/modules', () => {
   it('adds an extra module then removes it', async () => {
     // Add extra module
