@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>myHYROX — Training Plan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- ── TOP NAV ── -->
+  <nav class="topnav">
+    <a href="/" class="logo"><span class="logo-dot"></span>myHYROX</a>
+    <div class="nav-links">
+      <a href="/" class="nav-link" data-page="dashboard">Dashboard</a>
+      <a href="/plan.html" class="nav-link" data-page="plan">Plan</a>
+      <a href="/week.html" class="nav-link" data-page="week">This Week</a>
+      <a href="/settings.html" class="nav-link" data-page="settings">Settings</a>
+    </div>
+  </nav>
+
+  <!-- ── BOTTOM NAV (mobile) ── -->
+  <nav class="bottomnav">
+    <a href="/" class="bottom-link" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      </svg>
+      Dashboard
+    </a>
+    <a href="/plan.html" class="bottom-link" data-page="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+      </svg>
+      Plan
+    </a>
+    <a href="/week.html" class="bottom-link" data-page="week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      This Week
+    </a>
+    <a href="/settings.html" class="bottom-link" data-page="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Settings
+    </a>
+  </nav>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="page active" id="plan">
+
+    <h1 class="page-title">TRAINING PLAN</h1>
+    <p class="page-sub">// 12-week hyrox program &middot; base &rarr; build &rarr; peak &rarr; race</p>
+
+    <!-- Phase legend -->
+    <div class="phase-legend">
+      <span class="phase-badge phase-base">base</span>
+      <span class="phase-badge phase-build">build</span>
+      <span class="phase-badge phase-peak">peak</span>
+      <span class="phase-badge phase-taper">taper</span>
+    </div>
+
+    <!-- Week sections -->
+    <div id="plan-weeks"></div>
+
+    <!-- Claude Coach Panel -->
+    <div class="section-divider">CLAUDE COACH</div>
+    <div class="claude-panel">
+      <div class="claude-header">
+        <div class="claude-title"><span class="ai-dot"></span> CLAUDE COACH</div>
+        <span class="chart-badge">AI</span>
+      </div>
+      <div class="claude-body" id="claude-body">
+        Ask Claude for personalized training advice based on your plan and completion data.
+      </div>
+      <div class="claude-footer">
+        <input type="text" id="claude-input" placeholder="e.g. Am I on track? Should I add extras this week?" style="flex:1;">
+        <button class="btn btn-primary" id="claude-ask">Ask Claude</button>
+      </div>
+    </div>
+
+  </main>
+
+  <style>
+    .phase-legend {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .week-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .week-section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .week-section-header:hover { background: var(--surface-3); }
+
+    .week-section-header .week-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      min-width: 70px;
+    }
+
+    .week-section-header .week-focus {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--text-dim);
+      flex: 1;
+    }
+
+    .week-section-header .expand-icon {
+      color: var(--text-dimmer);
+      font-size: 12px;
+      transition: transform 0.2s;
+    }
+
+    .week-section.expanded .expand-icon { transform: rotate(180deg); }
+
+    .week-section-body {
+      display: none;
+      padding: 16px 20px;
+    }
+
+    .week-section.expanded .week-section-body { display: block; }
+
+    .module-group-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-dimmer);
+      margin-bottom: 10px;
+      margin-top: 16px;
+    }
+
+    .module-group-label:first-child { margin-top: 0; }
+
+    .plan-module-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      transition: background 0.1s;
+    }
+
+    .plan-module-row:hover { background: var(--surface-2); }
+
+    .plan-module-icon {
+      font-size: 18px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+
+    .plan-module-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .plan-module-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .plan-module-detail {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .plan-module-detail .sets { color: var(--accent); }
+
+    .plan-module-actions {
+      flex-shrink: 0;
+    }
+
+    .extras-available {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .extras-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .add-module-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      background: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .add-module-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim2);
+    }
+
+    .remove-module-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,69,69,0.2);
+      background: var(--red-dim);
+      color: var(--red);
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.15s;
+    }
+
+    .remove-module-btn:hover {
+      background: rgba(255,69,69,0.2);
+    }
+
+    .week-section.current-week {
+      border-left: 3px solid var(--accent);
+    }
+
+    .week-section.current-week .week-section-header .week-num {
+      color: var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      .plan-module-row { padding: 8px; gap: 8px; }
+      .plan-module-detail { font-size: 10px; }
+    }
+  </style>
+
+  <script src="/app.js"></script>
+  <script>
+    const MODULE_ICONS = {
+      'SkiErg':       '⛷️',
+      'Sled Push':    '🛷',
+      'Sled Pull':    '🪢',
+      'Burpee Broad': '💥',
+      'Rowing':       '🚣',
+      'Farmers Carry':'🏋️',
+      'Sandbag Lunges':'🎒',
+      'Wall Balls':   '🎯',
+      'Running':      '🏃',
+      'Strength':     '💪',
+      'Mobility':     '🧘',
+      'Recovery':     '🩹',
+      'HIIT':         '🔥',
+      'Long Run':     '🛣️',
+      'Core':         '🧱',
+      'Grip':         '✊',
+    };
+
+    function getModuleIcon(name) {
+      if (!name) return '🔵';
+      for (const [key, icon] of Object.entries(MODULE_ICONS)) {
+        if (name.toLowerCase().includes(key.toLowerCase())) return icon;
+      }
+      return '🔵';
+    }
+
+    let planData = [];
+    let allModules = [];
+    let settings = {};
+
+    function getCurrentWeek() {
+      const startDate = settings.plan_start_date;
+      if (!startDate) return 1;
+      const start = new Date(startDate + 'T00:00:00');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffMs = today - start;
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      return Math.max(1, Math.min(12, Math.floor(diffDays / 7) + 1));
+    }
+
+    function renderWeek(weekNum) {
+      const section = document.querySelector(`.week-section[data-week="${weekNum}"]`);
+      if (!section) return;
+
+      const weekOverview = planData.find(w => w.week_number === weekNum);
+      if (!weekOverview) return;
+
+      // Fetch week detail for modules
+      api.get(`/api/plan/${weekNum}`).then(detail => {
+        const modules = detail.modules || [];
+        const basicModules = modules.filter(m => m.is_basic);
+        const extraModules = modules.filter(m => !m.is_basic);
+
+        // Available extras = all extra modules NOT already in this week
+        const addedExtraIds = new Set(extraModules.map(m => m.module_id));
+        const availableExtras = allModules.filter(m => m.category === 'extra' && !addedExtraIds.has(m.id));
+
+        const body = section.querySelector('.week-section-body');
+        body.innerHTML = `
+          <div class="module-group-label">Core Modules (${basicModules.length})</div>
+          <div class="module-grid">
+            ${basicModules.map(m => `
+              <div class="plan-module-row">
+                <div class="plan-module-icon">${m.icon || getModuleIcon(m.name)}</div>
+                <div class="plan-module-info">
+                  <div class="plan-module-name">${m.name}</div>
+                  <div class="plan-module-detail">
+                    <span class="sets">${m.sets || '—'}</span>
+                    <span>${m.notes || ''}</span>
+                  </div>
+                </div>
+                ${categoryBadge('basic')}
+              </div>
+            `).join('')}
+          </div>
+
+          ${extraModules.length > 0 ? `
+            <div class="module-group-label">Extra Modules (${extraModules.length})</div>
+            <div class="module-grid">
+              ${extraModules.map(m => `
+                <div class="plan-module-row">
+                  <div class="plan-module-icon">${m.icon || getModuleIcon(m.name)}</div>
+                  <div class="plan-module-info">
+                    <div class="plan-module-name">${m.name}</div>
+                    <div class="plan-module-detail">
+                      <span class="sets">${m.sets || '—'}</span>
+                      <span>${m.notes || ''}</span>
+                    </div>
+                  </div>
+                  <div class="plan-module-actions">
+                    ${categoryBadge('extra')}
+                    <button class="remove-module-btn" data-week="${weekNum}" data-module="${m.module_id}">Remove</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${availableExtras.length > 0 ? `
+            <div class="extras-available">
+              <div class="module-group-label">Add Extra Modules</div>
+              <div class="extras-grid">
+                ${availableExtras.map(m => `
+                  <button class="add-module-btn" data-week="${weekNum}" data-module="${m.id}">
+                    <span>${m.icon || getModuleIcon(m.name)}</span>
+                    <span>${m.name}</span>
+                    <span style="color:var(--accent);">+</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        // Bind remove buttons
+        body.querySelectorAll('.remove-module-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const wk = Number(btn.dataset.week);
+            const modId = btn.dataset.module;
+            btn.disabled = true;
+            btn.textContent = '...';
+            try {
+              await api.put(`/api/plan/${wk}/modules`, { module_id: modId, action: 'remove' });
+              renderWeek(wk);
+            } catch (err) {
+              console.error('Remove failed:', err);
+              btn.disabled = false;
+              btn.textContent = 'Remove';
+            }
+          });
+        });
+
+        // Bind add buttons
+        body.querySelectorAll('.add-module-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const wk = Number(btn.dataset.week);
+            const modId = btn.dataset.module;
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            try {
+              await api.put(`/api/plan/${wk}/modules`, { module_id: modId, action: 'add' });
+              renderWeek(wk);
+            } catch (err) {
+              console.error('Add failed:', err);
+              btn.disabled = false;
+              btn.style.opacity = '1';
+            }
+          });
+        });
+      }).catch(err => {
+        console.error(`Failed to load week ${weekNum}:`, err);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const [plan, modules, settingsData] = await Promise.all([
+          api.get('/api/plan').catch(() => []),
+          api.get('/api/modules').catch(() => []),
+          api.get('/api/settings').catch(() => ({})),
+        ]);
+
+        planData = Array.isArray(plan) ? plan : [];
+        allModules = Array.isArray(modules) ? modules : [];
+        settings = settingsData;
+
+        const currentWeek = getCurrentWeek();
+        const container = document.getElementById('plan-weeks');
+
+        if (planData.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state" style="padding: 60px 20px;">
+              <div class="empty-icon">📋</div>
+              <div>No plan loaded yet. Go to <a href="/settings.html" style="color:var(--accent);">Settings</a> to configure your plan.</div>
+            </div>`;
+          return;
+        }
+
+        // Render week sections
+        container.innerHTML = planData.map(w => {
+          const isCurrent = w.week_number === currentWeek;
+          return `
+            <div class="week-section${isCurrent ? ' current-week expanded' : ''}" data-week="${w.week_number}">
+              <div class="week-section-header">
+                <span class="week-num${isCurrent ? ' current' : ''}">WEEK ${w.week_number}</span>
+                ${phaseBadge(w.phase)}
+                <span class="week-focus">${w.focus}</span>
+                <span style="font-family:'DM Mono',monospace; font-size:11px; color:var(--text-dim);">${w.completed_modules}/${w.total_modules}</span>
+                ${completionBar(w.completed_modules, w.total_modules)}
+                <span class="expand-icon">&#9660;</span>
+              </div>
+              <div class="week-section-body">
+                <div style="text-align:center; padding:20px; color:var(--text-dimmer); font-family:'DM Mono',monospace; font-size:12px;">Loading modules...</div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Add completion bar inline styling
+        container.querySelectorAll('.completion-bar').forEach(bar => {
+          bar.style.width = '60px';
+          bar.style.marginTop = '0';
+          bar.style.flexShrink = '0';
+        });
+
+        // Toggle expand/collapse
+        container.querySelectorAll('.week-section-header').forEach(header => {
+          header.addEventListener('click', () => {
+            const section = header.closest('.week-section');
+            const wasExpanded = section.classList.contains('expanded');
+            section.classList.toggle('expanded');
+            if (!wasExpanded) {
+              renderWeek(Number(section.dataset.week));
+            }
+          });
+        });
+
+        // Load current week modules immediately
+        renderWeek(currentWeek);
+
+        // Claude Coach panel
+        document.getElementById('claude-ask').addEventListener('click', askClaude);
+        document.getElementById('claude-input').addEventListener('keydown', e => {
+          if (e.key === 'Enter') askClaude();
+        });
+
+      } catch (err) {
+        console.error('Plan page load error:', err);
+        document.getElementById('plan-weeks').innerHTML = `
+          <div class="empty-state" style="padding: 40px 20px;">
+            <div class="empty-icon">&#9888;&#65039;</div>
+            <div>Error loading plan data. Check server connection.</div>
+          </div>`;
+      }
+    });
+
+    async function askClaude() {
+      const input = document.getElementById('claude-input');
+      const body = document.getElementById('claude-body');
+      const question = input.value.trim();
+      if (!question) return;
+
+      body.innerHTML = '<div style="color:var(--accent);">Thinking...</div>';
+      input.value = '';
+
+      // Build context from plan data
+      const context = planData.map(w =>
+        `Week ${w.week_number} (${w.phase}): ${w.focus} — ${w.completed_modules}/${w.total_modules} modules done`
+      ).join('\n');
+
+      const message = `Here is the athlete's 12-week Hyrox training plan completion:\n\n${context}\n\nQuestion: ${question}`;
+
+      try {
+        const res = await api.post('/api/claude', { message });
+        body.innerHTML = `<div>${(res.text || 'No response received.').replace(/\n/g, '<br>')}</div>`;
+      } catch (err) {
+        body.innerHTML = `<div style="color:var(--red);">${err.message}</div>`;
+      }
+    }
+  </script>
+
+</body>
+</html>

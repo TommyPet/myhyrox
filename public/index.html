@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>myHYROX — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- ── TOP NAV ── -->
+  <nav class="topnav">
+    <a href="/" class="logo"><span class="logo-dot"></span>myHYROX</a>
+    <div class="nav-links">
+      <a href="/" class="nav-link" data-page="dashboard">Dashboard</a>
+      <a href="/plan.html" class="nav-link" data-page="plan">Plan</a>
+      <a href="/week.html" class="nav-link" data-page="week">This Week</a>
+      <a href="/settings.html" class="nav-link" data-page="settings">Settings</a>
+    </div>
+  </nav>
+
+  <!-- ── BOTTOM NAV (mobile) ── -->
+  <nav class="bottomnav">
+    <a href="/" class="bottom-link" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      </svg>
+      Dashboard
+    </a>
+    <a href="/plan.html" class="bottom-link" data-page="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+      </svg>
+      Plan
+    </a>
+    <a href="/week.html" class="bottom-link" data-page="week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      This Week
+    </a>
+    <a href="/settings.html" class="bottom-link" data-page="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Settings
+    </a>
+  </nav>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="page active" id="dashboard">
+
+    <!-- Page title -->
+    <h1 class="page-title">DASHBOARD</h1>
+    <p class="page-sub" id="race-subtitle">loading race info...</p>
+
+    <!-- Countdown banner -->
+    <div class="countdown-banner" id="countdown-banner">
+      <div>
+        <div class="countdown-label">RACE DAY</div>
+        <div class="countdown-num" id="countdown-days">--</div>
+        <div class="countdown-suffix">days to go</div>
+      </div>
+      <div class="progress-ring-wrap">
+        <div class="progress-meta">
+          <div class="progress-stat">Week <span id="cd-week">-</span> of <span id="cd-total">-</span></div>
+          <div class="progress-stat">Plan <span id="cd-pct">0</span>% complete</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="stat-card">
+        <div class="stat-label">CURRENT WEEK</div>
+        <div class="stat-value" id="stat-week">-</div>
+        <div class="stat-unit" id="stat-week-total">of - weeks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">MODULES THIS WEEK</div>
+        <div class="stat-value accent" id="stat-modules">-</div>
+        <div class="stat-unit" id="stat-modules-total">of - modules</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">PLAN COMPLETION</div>
+        <div class="stat-value accent" id="stat-completion">0%</div>
+        <div class="stat-unit">overall progress</div>
+      </div>
+    </div>
+
+    <!-- 12-Week Plan Overview -->
+    <div class="section-divider">PLAN OVERVIEW</div>
+    <div id="week-grid" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; margin-bottom:20px;"></div>
+
+    <!-- Recent Workouts -->
+    <div class="section-divider">RECENT WORKOUTS</div>
+    <div class="workouts-card" id="workouts-card">
+      <div class="workouts-header">
+        <h3>RECENT WORKOUTS</h3>
+      </div>
+      <div id="workouts-body">
+        <div class="workout-row header-row">
+          <div>DATE</div>
+          <div>MODULE</div>
+          <div>DURATION</div>
+          <div>NOTES</div>
+        </div>
+        <div id="workouts-list"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <style>
+    /* Dashboard-specific responsive tweaks */
+    @media (max-width: 800px) {
+      #week-grid { grid-template-columns: repeat(3, 1fr) !important; }
+    }
+    @media (max-width: 600px) {
+      #week-grid { grid-template-columns: repeat(2, 1fr) !important; }
+      .workout-row { grid-template-columns: 80px 1fr 70px !important; }
+      .workout-row > *:nth-child(4) { display: none; }
+    }
+    @media (max-width: 400px) {
+      .stat-grid { grid-template-columns: 1fr !important; }
+    }
+
+    /* Module icons in workout rows */
+    .module-icon-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .module-icon-sm .icon {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border-radius: var(--radius);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-dimmer);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+    }
+    .empty-state .empty-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+  </style>
+
+  <script src="/app.js"></script>
+  <script>
+    // Module icon map
+    const MODULE_ICONS = {
+      'SkiErg':       '🎿',
+      'Sled Push':    '🛷',
+      'Sled Pull':    '🪢',
+      'Burpee Broad Jump': '🦘',
+      'Rowing':       '🚣',
+      'Farmers Carry':'🏋️',
+      'Sandbag Lunges':'🎒',
+      'Wall Balls':   '🏐',
+      'Running':      '🏃',
+      'Run':          '🏃',
+      'Strength':     '💪',
+      'Mobility':     '🧘',
+      'Recovery':     '🩹',
+    };
+
+    function getModuleIcon(name) {
+      if (!name) return '🔵';
+      for (const [key, icon] of Object.entries(MODULE_ICONS)) {
+        if (name.toLowerCase().includes(key.toLowerCase())) return icon;
+      }
+      return '🔵';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const [plan, settings, workouts] = await Promise.all([
+          api.get('/api/plan').catch(() => null),
+          api.get('/api/settings').catch(() => ({})),
+          api.get('/api/workouts').catch(() => []),
+        ]);
+
+        const raceDate = settings.race_date || null;
+        const planStartDate = settings.plan_start_date || null;
+        const raceName = settings.race_name || 'HYROX';
+        const raceLocation = settings.race_location || '';
+
+        // Subtitle
+        const subtitle = raceLocation
+          ? `${raceName} // ${raceLocation}${raceDate ? ' // ' + formatDate(raceDate) : ''}`
+          : `${raceName}${raceDate ? ' // ' + formatDate(raceDate) : ''}`;
+        document.getElementById('race-subtitle').textContent = subtitle;
+
+        // Plan weeks
+        const weeks = plan && plan.weeks ? plan.weeks : [];
+        const totalWeeks = weeks.length || 12;
+
+        // Current week calculation
+        let currentWeekNum = 1;
+        if (planStartDate) {
+          const start = new Date(planStartDate + 'T00:00:00');
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const diffMs = today - start;
+          const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+          currentWeekNum = Math.max(1, Math.min(totalWeeks, Math.floor(diffDays / 7) + 1));
+        }
+
+        // Countdown
+        if (raceDate) {
+          const race = new Date(raceDate + 'T00:00:00');
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const daysLeft = Math.ceil((race - today) / (1000 * 60 * 60 * 24));
+          document.getElementById('countdown-days').textContent = daysLeft > 0 ? daysLeft : 0;
+          document.querySelector('.countdown-suffix').textContent = daysLeft === 1 ? 'day to go' : 'days to go';
+          if (daysLeft <= 0) {
+            document.querySelector('.countdown-suffix').textContent = 'Race day!';
+            document.getElementById('countdown-days').textContent = '0';
+          }
+        }
+
+        // Workouts as map: weekNum -> count of completed modules
+        const workoutsByWeek = {};
+        const workoutArr = Array.isArray(workouts) ? workouts : [];
+        workoutArr.forEach(w => {
+          if (w.week) {
+            workoutsByWeek[w.week] = (workoutsByWeek[w.week] || 0) + 1;
+          }
+        });
+
+        // Compute stats
+        let totalModules = 0;
+        let completedModules = 0;
+        let currentWeekCompleted = 0;
+        let currentWeekTotal = 0;
+
+        weeks.forEach((week, i) => {
+          const weekNum = week.week || (i + 1);
+          const modules = week.modules || week.sessions || [];
+          const moduleCount = modules.length;
+          const done = workoutsByWeek[weekNum] || 0;
+          totalModules += moduleCount;
+          completedModules += Math.min(done, moduleCount);
+          if (weekNum === currentWeekNum) {
+            currentWeekTotal = moduleCount;
+            currentWeekCompleted = Math.min(done, moduleCount);
+          }
+        });
+
+        const overallPct = totalModules > 0 ? Math.round((completedModules / totalModules) * 100) : 0;
+
+        // Stat cards
+        document.getElementById('stat-week').textContent = currentWeekNum;
+        document.getElementById('stat-week-total').textContent = `of ${totalWeeks} weeks`;
+        document.getElementById('stat-modules').textContent = currentWeekCompleted;
+        document.getElementById('stat-modules-total').textContent = `of ${currentWeekTotal} modules`;
+        document.getElementById('stat-completion').textContent = overallPct + '%';
+
+        // Countdown meta
+        document.getElementById('cd-week').textContent = currentWeekNum;
+        document.getElementById('cd-total').textContent = totalWeeks;
+        document.getElementById('cd-pct').textContent = overallPct;
+
+        // Week card grid
+        const weekGrid = document.getElementById('week-grid');
+        if (weeks.length === 0) {
+          weekGrid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1/-1;">
+              <div class="empty-icon">📋</div>
+              <div>No plan loaded yet. Go to <a href="/plan.html" style="color:var(--accent);">Plan</a> to upload your training plan.</div>
+            </div>`;
+        } else {
+          weekGrid.innerHTML = weeks.map((week, i) => {
+            const weekNum = week.week || (i + 1);
+            const phase = week.phase || '';
+            const focus = week.focus || week.description || '';
+            const modules = week.modules || week.sessions || [];
+            const moduleCount = modules.length;
+            const done = Math.min(workoutsByWeek[weekNum] || 0, moduleCount);
+            const isCurrent = weekNum === currentWeekNum;
+            return `
+              <a href="/week.html?week=${weekNum}" class="week-card${isCurrent ? ' current' : ''}" style="text-decoration:none; color:inherit;">
+                <div class="week-card-header">
+                  <span class="week-card-title${isCurrent ? '' : ''}">WK ${weekNum}</span>
+                  ${phase ? phaseBadge(phase) : ''}
+                </div>
+                <div class="week-card-body">${focus || 'No focus set'}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+                  <span style="font-family:'DM Mono',monospace; font-size:10px; color:var(--text-dimmer);">${done}/${moduleCount}</span>
+                </div>
+                ${completionBar(done, moduleCount)}
+              </a>`;
+          }).join('');
+        }
+
+        // Recent workouts (last 5)
+        const workoutsList = document.getElementById('workouts-list');
+        const recentWorkouts = workoutArr
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+          .slice(0, 5);
+
+        if (recentWorkouts.length === 0) {
+          workoutsList.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🏋️</div>
+              <div>No workouts logged yet. Complete a module to see it here.</div>
+            </div>`;
+        } else {
+          workoutsList.innerHTML = recentWorkouts.map(w => {
+            const icon = getModuleIcon(w.module || w.name || '');
+            const moduleName = w.module || w.name || 'Workout';
+            const notes = w.notes || '—';
+            return `
+              <div class="workout-row">
+                <div class="data-dim">${formatDate(w.date)}</div>
+                <div class="module-icon-sm">
+                  <span class="icon">${icon}</span>
+                  <span>${moduleName}</span>
+                </div>
+                <div class="data-num">${formatDuration(w.duration)}</div>
+                <div class="data-dim" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${notes}</div>
+              </div>`;
+          }).join('');
+        }
+
+      } catch (err) {
+        console.error('Dashboard load error:', err);
+        document.getElementById('race-subtitle').textContent = 'Error loading data — check server connection';
+      }
+    });
+  </script>
+
+</body>
+</html>

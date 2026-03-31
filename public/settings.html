@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>myHYROX — Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- ── TOP NAV ── -->
+  <nav class="topnav">
+    <a href="/" class="logo"><span class="logo-dot"></span>myHYROX</a>
+    <div class="nav-links">
+      <a href="/" class="nav-link" data-page="dashboard">Dashboard</a>
+      <a href="/plan.html" class="nav-link" data-page="plan">Plan</a>
+      <a href="/week.html" class="nav-link" data-page="week">This Week</a>
+      <a href="/settings.html" class="nav-link" data-page="settings">Settings</a>
+    </div>
+  </nav>
+
+  <!-- ── BOTTOM NAV (mobile) ── -->
+  <nav class="bottomnav">
+    <a href="/" class="bottom-link" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      </svg>
+      Dashboard
+    </a>
+    <a href="/plan.html" class="bottom-link" data-page="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+      </svg>
+      Plan
+    </a>
+    <a href="/week.html" class="bottom-link" data-page="week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      This Week
+    </a>
+    <a href="/settings.html" class="bottom-link" data-page="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Settings
+    </a>
+  </nav>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="page active" id="settings">
+
+    <h1 class="page-title">SETTINGS</h1>
+    <p class="page-sub">Configure your race, AI coach, and preferences</p>
+
+    <!-- Success banner -->
+    <div id="success-banner" style="display:none; background:var(--accent-dim); border:1px solid var(--accent); border-radius:var(--radius); padding:12px 16px; margin-bottom:20px; font-family:'DM Mono',monospace; font-size:12px; color:var(--accent); letter-spacing:0.5px;">
+      Settings saved successfully.
+    </div>
+
+    <!-- ── RACE CONFIG ── -->
+    <div class="settings-section">
+      <div class="settings-title">RACE CONFIG</div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="race-date">Race Date</label>
+            <input type="date" id="race-date">
+          </div>
+          <div class="form-group">
+            <label for="race-name">Race Name</label>
+            <input type="text" id="race-name" placeholder="e.g. HYROX Japan 2026">
+          </div>
+          <div class="form-group">
+            <label for="plan-start-date">Plan Start Date</label>
+            <input type="date" id="plan-start-date">
+          </div>
+        </div>
+        <div class="mt-16">
+          <button class="btn btn-primary" id="save-race-btn">Save Race Config</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CLAUDE AI ── -->
+    <div class="settings-section">
+      <div class="settings-title">CLAUDE AI</div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="claude-api-key">API Key</label>
+            <div class="key-input-wrap">
+              <input type="password" id="claude-api-key" placeholder="sk-ant-...">
+              <span class="key-reveal" id="key-reveal-toggle">Show</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="claude-model">Model</label>
+            <select id="claude-model">
+              <option value="claude-sonnet-4-6">claude-sonnet-4-6 (recommended)</option>
+              <option value="claude-opus-4-6">claude-opus-4-6</option>
+              <option value="claude-haiku-4-5-20251001">claude-haiku-4-5-20251001</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="claude-system-prompt">System Prompt</label>
+            <textarea id="claude-system-prompt" rows="5">You are a Hyrox race coach. You have access to the athlete's training plan and completion data. She's preparing for Hyrox Japan, in good shape. Analyze module completion patterns, suggest when to add extra modules, and flag if she's falling behind on any stations. Be concise and practical. Focus on race-day readiness.</textarea>
+            <div class="prompt-hint">This prompt is sent as the system message to Claude when using AI coaching features.</div>
+          </div>
+        </div>
+        <div class="mt-16">
+          <button class="btn btn-primary" id="save-claude-btn">Save Claude Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ABOUT ── -->
+    <div class="settings-section">
+      <div class="settings-title">ABOUT</div>
+      <div class="card">
+        <p style="font-family:'DM Mono',monospace; font-size:12px; color:var(--text-dim); line-height:1.7;">
+          myHYROX is a training companion for Hyrox races. Track your 12-week program, complete modules, and get AI coaching.
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/app.js"></script>
+  <script>
+    const DEFAULT_SYSTEM_PROMPT = "You are a Hyrox race coach. You have access to the athlete's training plan and completion data. She's preparing for Hyrox Japan, in good shape. Analyze module completion patterns, suggest when to add extra modules, and flag if she's falling behind on any stations. Be concise and practical. Focus on race-day readiness.";
+
+    // DOM refs
+    const raceDateInput = document.getElementById('race-date');
+    const raceNameInput = document.getElementById('race-name');
+    const planStartInput = document.getElementById('plan-start-date');
+    const apiKeyInput = document.getElementById('claude-api-key');
+    const modelSelect = document.getElementById('claude-model');
+    const systemPromptTextarea = document.getElementById('claude-system-prompt');
+    const successBanner = document.getElementById('success-banner');
+    const revealToggle = document.getElementById('key-reveal-toggle');
+
+    // Show success banner, auto-hide after 3s
+    function showSuccess(msg) {
+      successBanner.textContent = msg || 'Settings saved successfully.';
+      successBanner.style.display = 'block';
+      setTimeout(() => { successBanner.style.display = 'none'; }, 3000);
+    }
+
+    // API key reveal toggle
+    revealToggle.addEventListener('click', () => {
+      if (apiKeyInput.type === 'password') {
+        apiKeyInput.type = 'text';
+        revealToggle.textContent = 'Hide';
+      } else {
+        apiKeyInput.type = 'password';
+        revealToggle.textContent = 'Show';
+      }
+    });
+
+    // Load settings on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const settings = await api.get('/api/settings');
+
+        if (settings.race_date) raceDateInput.value = settings.race_date;
+        if (settings.race_name) raceNameInput.value = settings.race_name;
+        if (settings.plan_start_date) planStartInput.value = settings.plan_start_date;
+        if (settings.claude_api_key) apiKeyInput.value = settings.claude_api_key;
+        if (settings.claude_model) modelSelect.value = settings.claude_model;
+        if (settings.claude_system_prompt) systemPromptTextarea.value = settings.claude_system_prompt;
+      } catch (err) {
+        console.error('Failed to load settings:', err);
+      }
+    });
+
+    // Save race config
+    document.getElementById('save-race-btn').addEventListener('click', async () => {
+      try {
+        await api.put('/api/settings', {
+          race_date: raceDateInput.value || null,
+          race_name: raceNameInput.value || null,
+          plan_start_date: planStartInput.value || null,
+        });
+        showSuccess('Race config saved.');
+      } catch (err) {
+        console.error('Save race config error:', err);
+        alert('Failed to save race config: ' + err.message);
+      }
+    });
+
+    // Save Claude settings
+    document.getElementById('save-claude-btn').addEventListener('click', async () => {
+      try {
+        await api.put('/api/settings', {
+          claude_api_key: apiKeyInput.value || null,
+          claude_model: modelSelect.value,
+          claude_system_prompt: systemPromptTextarea.value || DEFAULT_SYSTEM_PROMPT,
+        });
+        showSuccess('Claude settings saved.');
+      } catch (err) {
+        console.error('Save Claude settings error:', err);
+        alert('Failed to save Claude settings: ' + err.message);
+      }
+    });
+  </script>
+
+</body>
+</html>
